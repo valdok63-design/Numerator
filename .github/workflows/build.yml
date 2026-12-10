@@ -15,6 +15,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: |
+          if (-not (Test-Path -LiteralPath 'photo_renamer.py')) {
+            $s = Get-ChildItem -Filter 'photo_renamer.*' | Select-Object -First 1
+            Copy-Item -LiteralPath $s.FullName -Destination 'photo_renamer.py'
+          }
+          if (-not (Test-Path -LiteralPath 'build.py')) {
+            $b = Get-ChildItem -Filter 'build.*' | Where-Object { $_.Extension -ne '.bat' } | Select-Object -First 1
+            Copy-Item -LiteralPath $b.FullName -Destination 'build.py'
+          }
       - run: python build.py
       - uses: actions/upload-artifact@v4
         with:
